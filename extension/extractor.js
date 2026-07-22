@@ -1,90 +1,47 @@
 /**
- * Extract BOSS job detail from current page (logged-in browser context).
+ * Shell: detect platform → dispatch to site extractor → unified job JSON.
+ * Exposes BossJdExtractor for backward compatibility with content.js.
  */
 (function (global) {
-  const FIELD_RE = /(job_name|job_salary|company|job_id)\s*:\s*['"]([^'"]*)['"]/g;
+  const C = global.JdExtractorCommon;
+  const registry = global.JdExtractors || {};
 
-  function parseJobInfoFromScripts() {
-    const info = {};
-    for (const script of document.querySelectorAll("script")) {
-      const text = script.textContent || "";
-      if (!text.includes("_jobInfo")) continue;
-      const block = text.match(/var\s+_jobInfo\s*=\s*\{([^}]+)\}/);
-      if (!block) continue;
-      let m;
-      const re = new RegExp(FIELD_RE.source, "g");
-      while ((m = re.exec(block[1])) !== null) {
-        info[m[1]] = m[2];
-      }
-      if (info.job_name) break;
+  const ORDER = ["boss", "zhilian", "51job", "liepin"];
+
+  function detectPlatform(url) {
+    const href = url || location.href;
+    for (const key of ORDER) {
+      const ext = registry[key];
+      if (ext && ext.match(href)) return key;
     }
-    return info;
-  }
-
-  function textFrom(el) {
-    return el ? el.textContent.trim() : "";
-  }
-
-  function extractJdBody() {
-    for (const section of document.querySelectorAll(".job-detail-section")) {
-      if (
-        section.querySelector(".job-detail-company, .more-job-section, .security-box")
-      ) {
-        continue;
-      }
-      const el = section.querySelector(".job-sec-text");
-      if (!el) continue;
-      const clone = el.cloneNode(true);
-      clone.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
-      const t = clone.textContent.replace(/\n{3,}/g, "\n\n").trim();
-      if (t.includes("职位描述") || t.length > 80) return t;
-    }
-    return "";
+    return null;
   }
 
   function extractJobFromPage() {
-    const info = parseJobInfoFromScripts();
-    const title =
-      info.job_name ||
-      textFrom(document.querySelector(".name h1")) ||
-      document.querySelector(".name h1")?.getAttribute("title") ||
-      "";
-    const salary =
-      info.job_salary || textFrom(document.querySelector(".name .salary, span.salary"));
-    const company =
-      info.company ||
-      document.querySelector(".sider-company a[title]")?.getAttribute("title") ||
-      textFrom(document.querySelector(".detail-op .info")).split("\n")[0] ||
-      "";
-    const location = textFrom(document.querySelector(".text-city"));
-    const experience = textFrom(
-      document.querySelector(".text-experiece, .text-experience")
-    );
-    const degree = textFrom(document.querySelector(".text-degree"));
-    const canonical = document.querySelector('link[rel="canonical"]')?.href || "";
-    const source_url = canonical || location.href.split("?")[0];
-
-    if (!title) {
-      throw new Error("未识别到岗位页，请打开 BOSS 职位详情页");
+    const platform = detectPlatform();
+    if (!platform) {
+      throw new Error(
+        "未识别站点。请打开 BOSS / 智联 / 前程无忧 / 猎聘 的职位详情页"
+      );
     }
-
-    return {
-      job_id: info.job_id || "",
-      title,
-      company,
-      salary,
-      jd_body: extractJdBody(),
-      source_url,
-      location,
-      experience,
-      degree,
-      collected_at: new Date().toISOString(),
-    };
+    const ext = registry[platform];
+    const job = ext.extract();
+    if (!job.platform) job.platform = platform;
+    return job;
   }
 
-  function jobKey(job) {
-    return job.job_id || job.source_url || `${job.title}|${job.company}`;
+  function isSupportedDetailPage(url) {
+    return detectPlatform(url || location.href) != null;
   }
 
-  global.BossJdExtractor = { extractJobFromPage, jobKey };
+  const api = {
+    extractJobFromPage,
+    jobKey: C.jobKey,
+    detectPlatform,
+    isSupportedDetailPage,
+  };
+
+  global.JdCollector = api;
+  /** @deprecated use JdCollector — kept for content.js compatibility */
+  global.BossJdExtractor = api;
 })(typeof window !== "undefined" ? window : globalThis);

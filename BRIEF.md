@@ -1,32 +1,32 @@
-# BRIEF — BOSS直聘职位信息拉取小工具
+# BRIEF — 多平台 JD 手动采集工具
 
 > 一页内说清「做什么、为什么、怎么算成功」。立项后填完 success criteria 才能标记为 `active`。
 
 ## 背景
 
-需要将 BOSS 直聘上的 JD（职位描述）和具体岗位页面信息提供给 Cursor 使用（辅助写简历、分析岗位等）。目前通过对话逐条上传链接或截图，效率太低，需要批量导入能力。
+求职时需要在多家国内招聘站批量整理 JD，供 Cursor / Career Transition Kit 做评岗、简历定制。原先仅覆盖 BOSS 直聘；现演进为**多平台手动采集**（通道 A）。
 
 ## 目标
 
-一个小工具，支持**批量**导入 BOSS 直聘岗位信息（链接和/或截图），输出 Cursor 可直接读取的结构化文本或文件（如 Markdown / JSON），便于在 Agent 对话中 `@` 引用。
+Chrome/Edge 扩展：**壳 + 站点 extractor**，在用户已打开的职位详情页点「收集」，批量导出统一 JSON；本仓 CLI 可导入，下游也可交给 Kit `import_jobs.py`。
+
+首波平台：BOSS 直聘 · 智联招聘 · 前程无忧 · 猎聘。
 
 ## 约束
 
-- 输入形式：岗位链接列表、页面截图（批量）
-- 输出形式：结构化 JD 文件，放在项目内固定目录，供 Cursor 读取
-- 时间：优先 MVP（能批量处理 5–10 条即可验证）
-- 不做：需要登录态爬取、做 Web UI、是否对接 BOSS API（如有可对接）
-- 合规：注意 BOSS 直聘 ToS；优先「用户已打开的页面 / 用户提供的截图与 HTML」而非未授权爬取
+- 仅用户打开/已登录页的前端 DOM 抽取与导出；**不做**未授权登录爬取、官方私有 API、自动翻页搜岗
+- 统一 mid schema：`platform` + job_id / title / company / salary / jd_body / source_url / location / collected_at
+- 时间：最小可用选择器 + 稳健 fallback（title / meta / 正文文本块 / URL）
+- 合规：遵守各站 ToS；个人学习与求职整理
 
 ## Success Criteria
 
-- [x] 支持一次提交多个岗位链接或批量截图，无需逐条对话上传
-- [x] 每条岗位输出包含：标题、公司、薪资（若有）、JD 正文、来源链接（若有）
-- [x] 输出文件可被 Cursor `@` 引用，且 Agent 能读懂岗位要点
-- [x] 提供 README：如何使用、输入输出示例
+- [x] 支持一次提交多个岗位（扩展收集列表 → 批量 JSON），无需逐条对话上传
+- [x] 每条含 platform 与标题、公司、薪资（若有）、JD 正文、来源链接
+- [x] 输出可被 Cursor `@` 引用；可导入本仓 CLI 或 Kit `import_jobs.py`
+- [x] README / extension README 说明多平台安装、matches、合规边界
 
 ## 参考
 
-- 立项描述：链接 + 截图两种输入；解决「一条条上传太慢」
-- BOSS 直聘岗位页 URL 格式（示例，待验证）：`https://www.zhipin.com/job_detail/...`
-
+- 通道 A 计划：壳 + extractors（boss / zhilian / 51job / liepin）
+- 仓库名可暂保留 `boss-jd-batch-tool`，定位已改为多平台采集器

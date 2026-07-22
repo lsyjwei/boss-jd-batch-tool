@@ -10,13 +10,19 @@ async function setCollection(jobs) {
   chrome.runtime.sendMessage({ type: "badge", count: jobs.length });
 }
 
+function platformLabel(p) {
+  const map = { boss: "BOSS", zhilian: "智联", "51job": "前程", liepin: "猎聘" };
+  return map[p] || p || "";
+}
+
 function renderList(jobs) {
   const list = document.getElementById("list");
   const count = document.getElementById("count");
   count.textContent = jobs.length;
 
   if (!jobs.length) {
-    list.innerHTML = '<li class="empty">暂无收集<br/>打开 BOSS 岗位页点击「＋ 收集 JD」</li>';
+    list.innerHTML =
+      '<li class="empty">暂无收集<br/>打开 BOSS / 智联 / 前程 / 猎聘岗位页点击「＋ 收集 JD」</li>';
     return;
   }
 
@@ -26,7 +32,7 @@ function renderList(jobs) {
     <li data-index="${i}">
       <div class="job-info">
         <div class="job-title" title="${escapeHtml(job.title)}">${escapeHtml(job.title)}</div>
-        <div class="job-meta">${escapeHtml(job.company || "—")} · ${escapeHtml(job.salary || "—")}</div>
+        <div class="job-meta">${escapeHtml(platformLabel(job.platform))} · ${escapeHtml(job.company || "—")} · ${escapeHtml(job.salary || "—")}</div>
       </div>
       <button class="remove" title="移除">×</button>
     </li>`
@@ -55,7 +61,7 @@ function escapeHtml(s) {
 function formatExportFilename() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, "0");
-  return `boss-jd-batch-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;
+  return `jd-batch-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;
 }
 
 async function exportBatch() {
@@ -67,7 +73,7 @@ async function exportBatch() {
 
   const payload = {
     exported_at: new Date().toISOString(),
-    source: "boss-jd-extension",
+    source: "jd-collector-extension",
     count: jobs.length,
     jobs,
   };
@@ -85,7 +91,7 @@ async function exportBatch() {
   });
 
   document.getElementById("status").textContent =
-    `已导出 ${jobs.length} 条 → 请保存到项目的 input/inbox/，然后运行 import-all`;
+    `已导出 ${jobs.length} 条 → 可保存到本仓 input/inbox/，或交给 Kit import_jobs.py`;
 
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }

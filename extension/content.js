@@ -10,17 +10,19 @@ async function setCollection(jobs) {
 }
 
 async function addCurrentJob() {
-  const job = BossJdExtractor.extractJobFromPage();
+  const api = window.JdCollector || window.BossJdExtractor;
+  const job = api.extractJobFromPage();
   const jobs = await getCollection();
-  const key = BossJdExtractor.jobKey(job);
-  if (jobs.some((j) => BossJdExtractor.jobKey(j) === key)) {
+  const key = api.jobKey(job);
+  if (jobs.some((j) => api.jobKey(j) === key)) {
     showToast("已在收集列表中");
     return jobs.length;
   }
   jobs.push(job);
   await setCollection(jobs);
   updateBadge(jobs.length);
-  showToast(`已收集 (${jobs.length})`);
+  const tag = job.platform ? `[${job.platform}] ` : "";
+  showToast(`${tag}已收集 (${jobs.length})`);
   return jobs.length;
 }
 
@@ -56,6 +58,10 @@ function injectCollectButton() {
 }
 
 function isJobDetailPage() {
+  const api = window.JdCollector || window.BossJdExtractor;
+  if (api && typeof api.isSupportedDetailPage === "function") {
+    return api.isSupportedDetailPage();
+  }
   return /zhipin\.com\/job_detail\//.test(location.href);
 }
 

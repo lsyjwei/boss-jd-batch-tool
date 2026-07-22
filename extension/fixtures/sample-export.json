@@ -1,0 +1,29 @@
+{
+  "exported_at": "2026-07-22T08:00:00.000Z",
+  "source": "jd-collector-extension",
+  "count": 2,
+  "jobs": [
+    {
+      "platform": "boss",
+      "job_id": "demo-boss-001",
+      "title": "演示-产品经理",
+      "company": "演示公司A",
+      "salary": "20-30K",
+      "jd_body": "职位描述\n负责产品规划（脱敏样例）",
+      "source_url": "https://www.zhipin.com/job_detail/demo.html",
+      "location": "上海",
+      "collected_at": "2026-07-22T08:00:00.000Z"
+    },
+    {
+      "platform": "zhilian",
+      "job_id": "demo-zl-001",
+      "title": "演示-高级产品经理",
+      "company": "演示公司B",
+      "salary": "25-40K",
+      "jd_body": "职位描述\n负责ToB产品（脱敏样例）",
+      "source_url": "https://www.zhaopin.com/jobdetail/demo.htm",
+      "location": "上海",
+      "collected_at": "2026-07-22T08:00:00.000Z"
+    }
+  ]
+}

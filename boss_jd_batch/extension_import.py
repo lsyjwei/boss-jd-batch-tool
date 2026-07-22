@@ -18,6 +18,10 @@ def job_record_from_extension(job: dict, source_file: str) -> JobRecord:
     raw_id = job.get("job_id") or _slugify(title)
     record_id = f"job-{_slugify(raw_id or title)}"
 
+    # Prefer explicit platform (boss|zhilian|51job|liepin); default boss for legacy exports
+    platform = (job.get("platform") or "boss").strip().lower()
+    source_type = f"extension-{platform}" if platform else "extension"
+
     return JobRecord(
         id=record_id,
         title=title,
@@ -25,7 +29,7 @@ def job_record_from_extension(job: dict, source_file: str) -> JobRecord:
         salary=job.get("salary", ""),
         jd_body=job.get("jd_body", ""),
         source_url=job.get("source_url", ""),
-        source_type="extension",
+        source_type=source_type,
         source_file=source_file,
         location=job.get("location", ""),
         experience=job.get("experience", ""),

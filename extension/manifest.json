@@ -1,21 +1,48 @@
 {
   "manifest_version": 3,
-  "name": "BOSS JD 收集器",
-  "version": "0.2.0",
-  "description": "收集 BOSS 直聘岗位 JD，批量导出到 Cursor boss-jd-batch-tool",
+  "name": "JD 多平台收集器",
+  "version": "0.3.0",
+  "description": "在 BOSS / 智联 / 前程无忧 / 猎聘详情页手动收集 JD，批量导出 JSON（可导入 Career Transition Kit）",
   "permissions": ["storage", "downloads"],
-  "host_permissions": ["https://www.zhipin.com/*"],
+  "host_permissions": [
+    "https://www.zhipin.com/*",
+    "https://www.zhaopin.com/*",
+    "https://jobs.zhaopin.com/*",
+    "https://m.zhaopin.com/*",
+    "https://jobs.51job.com/*",
+    "https://www.51job.com/*",
+    "https://www.liepin.com/*",
+    "https://m.liepin.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "BOSS JD 收集",
+    "default_title": "JD 收集",
     "default_popup": "popup.html"
   },
   "content_scripts": [
     {
-      "matches": ["https://www.zhipin.com/job_detail/*"],
-      "js": ["extractor.js", "content.js"],
+      "matches": [
+        "https://www.zhipin.com/job_detail/*",
+        "https://www.zhaopin.com/jobdetail/*",
+        "https://jobs.zhaopin.com/*",
+        "https://m.zhaopin.com/jobs/*",
+        "https://m.zhaopin.com/job/*",
+        "https://jobs.51job.com/*",
+        "https://www.51job.com/*",
+        "https://www.liepin.com/job/*",
+        "https://m.liepin.com/job/*"
+      ],
+      "js": [
+        "extractors/common.js",
+        "extractors/boss.js",
+        "extractors/zhilian.js",
+        "extractors/51job.js",
+        "extractors/liepin.js",
+        "extractor.js",
+        "content.js"
+      ],
       "css": ["content.css"],
       "run_at": "document_idle"
     }

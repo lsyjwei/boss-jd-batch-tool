@@ -1,4 +1,4 @@
-"""CLI for BOSS JD batch import."""
+"""CLI for multi-platform JD batch import (extension JSON + HTML)."""
 
 from __future__ import annotations
 
@@ -113,7 +113,9 @@ def cmd_import_all() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="BOSS 直聘 JD 批量导入工具")
+    parser = argparse.ArgumentParser(
+        description="多平台 JD 批量导入（扩展 JSON / HTML；兼容 platform 字段）"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("process-inbox", help="inbox HTML 入库并重命名")

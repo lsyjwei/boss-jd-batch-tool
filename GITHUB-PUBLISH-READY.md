@@ -31,5 +31,12 @@ gh release create v0.1.0 --title "v0.1.0 MVP" --notes "Chrome extension + JSON i
 
 ## 前置条件
 
-- 已安装 [GitHub CLI](https://cli.github.com/) 且 `gh auth login`
+- 已安装 [GitHub CLI](https://cli.github.com/) 且 `gh auth login`（**当前阻塞：未登录**）
+- 登录后运行：`.\publish.ps1`（本目录一键发布）
 - 可选：恢复 GitHub MCP（见 `笔记/Cursor配置说明.md` §九）
+
+## 本地 Git 状态
+
+- 分支：`master`
+- 提交：`Initial public release: BOSS JD batch tool for Cursor`
+- remote：尚未配置（待 `publish.ps1` 或下方命令）
